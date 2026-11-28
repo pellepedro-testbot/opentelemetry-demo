@@ -73,6 +73,24 @@ describe('Product Detail Page', () => {
 
     getElementByField(CypressFields.CartDropdownItem).should('have.length', 1);
   });
+
+  it('view a product without reviews', () => {
+    cy.intercept('/api/product-reviews*/**').as('productReviews');
+    cy.intercept('/api/product-reviews-avg-score/**').as('productReviewsAvgScore');
+
+    getElementByField(CypressFields.ProductList)
+      .find('a[href="/product/OLJCESPC7Z"]')
+      .within(() => getElementByField(CypressFields.ProductCard).click());
+
+    cy.location('pathname').should('eq', '/product/OLJCESPC7Z');
+    getElementByField(CypressFields.ProductAddToCart).should('be.visible').and('contain', 'Add To Cart');
+    cy.get('[data-cy="product-reviews"]').should('not.exist');
+    cy.contains('Ask AI About This Product').should('not.exist');
+
+    cy.wait(3000);
+    cy.get('@productReviews.all').should('have.length', 0);
+    cy.get('@productReviewsAvgScore.all').should('have.length', 0);
+  });
 });
 
 export {};
